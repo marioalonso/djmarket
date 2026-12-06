@@ -1,0 +1,107 @@
+---
+// src/pages/guias/index.astro
+import '../../styles/global.css';
+import { getCollection } from 'astro:content';
+
+// Obtenemos todas las guías ordenadas por fecha más reciente
+const todasLasGuias = await getCollection('guias');
+const guias = todasLasGuias.sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime());
+
+// Formateador de fecha en español
+const formatearFecha = (fecha: Date) => {
+  return new Intl.DateTimeFormat('es-AR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(fecha);
+};
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Guías y Tutoriales de Audio | djmarket</title>
+    <meta name="description" content="Tutoriales técnicos, guías de calibración y análisis de equipamiento DJ, Hi-Fi y formatos físicos." />
+  </head>
+  <body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans antialiased selection:bg-amber-500 selection:text-black">
+    <!-- Header unificado -->
+    <header class="border-b border-zinc-800 bg-zinc-900/80 backdrop-blur-md sticky top-0 z-50">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-2 group">
+          <span class="text-2xl group-hover:scale-110 transition-transform">🎛️</span>
+          <span class="font-black tracking-wider text-xl uppercase bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 bg-clip-text text-transparent">
+            djmarket
+          </span>
+        </a>
+        <nav class="flex items-center gap-6 text-sm font-semibold">
+          <a href="/" class="text-zinc-400 hover:text-white transition-colors">Gangas</a>
+          <a href="/guias" class="text-amber-400 border-b-2 border-amber-400 pb-0.5">Guías SEO</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-12">
+      <!-- Encabezado editorial -->
+      <div class="max-w-2xl mx-auto text-center space-y-3 mb-12">
+        <span class="text-xs uppercase font-extrabold tracking-widest text-amber-400 bg-amber-400/10 px-3 py-1 rounded-full border border-amber-400/20">
+          Academia & Cultura de Audio
+        </span>
+        <h1 class="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
+          Guías Técnicas y Tutoriales
+        </h1>
+        <p class="text-zinc-400 text-sm sm:text-base">
+          Aprende a calibrar tus bandejas, sacar el máximo rendimiento a tus vinilos y elegir el setup ideal.
+        </p>
+      </div>
+
+      <!-- Cuadrícula de Guías -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {guias.map((guia) => {
+          const { titulo, descripcion, fecha, categoria, imagen, autor } = guia.data;
+          const slug = guia.id.replace(/\.md$/, '');
+
+          return (
+            <article class="bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden shadow-xl hover:border-amber-500/50 transition duration-300 flex flex-col justify-between group">
+              <div>
+                {imagen && (
+                  <div class="h-52 w-full bg-zinc-800 overflow-hidden">
+                    <img
+                      src={imagen}
+                      alt={titulo}
+                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+                <div class="p-6 sm:p-8 space-y-3">
+                  <div class="flex items-center justify-between text-xs text-zinc-500">
+                    <span class="text-amber-400 font-bold uppercase tracking-wider">{categoria}</span>
+                    <time>{formatearFecha(fecha)}</time>
+                  </div>
+                  <h2 class="text-xl sm:text-2xl font-bold text-white group-hover:text-amber-400 transition-colors leading-snug">
+                    <a href={`/guias/${slug}`}>{titulo}</a>
+                  </h2>
+                  <p class="text-zinc-400 text-sm leading-relaxed line-clamp-3">
+                    {descripcion}
+                  </p>
+                </div>
+              </div>
+
+              <div class="px-6 sm:px-8 pb-6 pt-2 border-t border-zinc-800/60 flex items-center justify-between">
+                <span class="text-xs text-zinc-500 font-medium">Por {autor}</span>
+                <a
+                  href={`/guias/${slug}`}
+                  class="text-xs font-bold text-amber-400 group-hover:translate-x-1 transition-transform inline-flex items-center gap-1"
+                >
+                  Leer guía completa &rarr;
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </main>
+  </body>
+</html>
