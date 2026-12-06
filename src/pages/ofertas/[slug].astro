@@ -1,0 +1,171 @@
+---
+// src/pages/ofertas/[slug].astro
+import '../../styles/global.css';
+import { getCollection, render } from 'astro:content';
+
+// 1. getStaticPaths le dice a Astro qué páginas individuales debe fabricar
+export async function getStaticPaths() {
+  const ofertas = await getCollection('ofertas');
+  return ofertas.map((oferta) => ({
+    params: { slug: oferta.data.slug || oferta.id },
+    props: { oferta },
+  }));
+}
+
+// 2. Obtenemos los datos de la oferta actual y compilamos el Markdown
+const { oferta } = Astro.props;
+const { Content } = await render(oferta);
+const data = oferta.data;
+
+// Cálculo del porcentaje de descuento si hay precio tachado
+const porcentajeDescuento =
+  data.precioAnterior && data.precioAnterior > data.precioActual
+    ? Math.round(((data.precioAnterior - data.precioActual) / data.precioAnterior) * 100)
+    : null;
+
+// Formateador de precios en moneda local
+const formatearPrecio = (valor: number, moneda: string) => {
+  return new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: moneda,
+    maximumFractionDigits: 0,
+  }).format(valor);
+};
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{data.titulo} | djmarket</title>
+
+    <!-- Metadatos Open Graph para que al compartir en Telegram/WhatsApp se vea genial -->
+    <meta property="og:title" content={`${data.titulo} - djmarket`} />
+    <meta property="og:description" content={`Aprovechá esta oferta en ${data.tienda}: ${formatearPrecio(data.precioActual, data.moneda)}`} />
+    <meta property="og:image" content={data.imagen} />
+    <meta property="og:type" content="product" />
+  </head>
+  <body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans antialiased selection:bg-amber-500 selection:text-black">
+    <!-- Header DJMARKET -->
+    <header class="border-b border-zinc-800 bg-zinc-900/80 backdrop-blur-md sticky top-0 z-50">
+      <div class="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-2 group">
+          <span class="text-2xl group-hover:scale-110 transition-transform">🎛️</span>
+          <span class="font-black tracking-wider text-xl uppercase bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 bg-clip-text text-transparent">
+            djmarket
+          </span>
+        </a>
+        <a
+          href="/"
+          class="text-xs text-zinc-400 hover:text-amber-400 font-medium transition-colors flex items-center gap-1"
+        >
+          &larr; Volver a todas las gangas
+        </a>
+      </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 py-8">
+      <!-- Breadcrumb de navegación -->
+      <nav class="text-xs text-zinc-500 mb-6 flex items-center gap-2">
+        <a href="/" class="hover:text-zinc-300 transition-colors">Inicio</a>
+        <span>/</span>
+        <span class="capitalize">{data.categoria}</span>
+        <span>/</span>
+        <span class="text-zinc-300 truncate max-w-xs">{data.titulo}</span>
+      </nav>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12 items-start">
+        <!-- Columna Izquierda: Imagen del Producto -->
+        <div class="bg-zinc-900 border border-zinc-800 rounded-3xl overflow-hidden shadow-2xl relative">
+          <img
+            src={data.imagen}
+            alt={data.titulo}
+            class="w-full h-80 sm:h-96 object-cover"
+          />
+          {porcentajeDescuento && (
+            <span class="absolute top-4 right-4 bg-red-500 text-white font-black text-sm px-3 py-1 rounded-full shadow-lg">
+              -{porcentajeDescuento}% OFF
+            </span>
+          )}
+          {data.destacado && (
+            <span class="absolute top-4 left-4 bg-amber-500 text-black font-black text-xs uppercase px-3 py-1 rounded-md shadow-md">
+              Ganga Destacada
+            </span>
+          )}
+        </div>
+
+        <!-- Columna Derecha: Información de Compra -->
+        <div class="space-y-6">
+          <div>
+            <div class="flex items-center gap-2 mb-2">
+              <span class="text-xs uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-md bg-zinc-800 text-zinc-300">
+                {data.categoria}
+              </span>
+              <span class="text-xs text-zinc-500">
+                Perfil: <strong class="text-zinc-400 capitalize">{data.perfilUsuario}</strong>
+              </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+              {data.titulo}
+            </h1>
+            <p class="text-xs text-zinc-500 mt-1">
+              Detectado en: <span class="text-amber-400 font-semibold">{data.tienda}</span>
+            </p>
+          </div>
+
+          <!-- Caja de Precios y Financiación -->
+          <div class="bg-zinc-900/90 border border-zinc-800 p-6 rounded-2xl space-y-3">
+            <div class="flex items-baseline gap-4">
+              <span class="text-4xl sm:text-5xl font-black text-emerald-400">
+                {formatearPrecio(data.precioActual, data.moneda)}
+              </span>
+              {data.precioAnterior && (
+                <span class="text-base sm:text-lg line-through text-zinc-500 font-medium">
+                  {formatearPrecio(data.precioAnterior, data.moneda)}
+                </span>
+              )}
+            </div>
+
+            {data.cuotas && (
+              <div class="flex items-center gap-2 text-amber-400 text-sm font-semibold">
+                <span>💳</span>
+                <span>{data.cuotas}</span>
+              </div>
+            )}
+
+            <!-- Botón Grande de Acción -->
+            <div class="pt-4">
+              <a
+                href={data.enlaceAfiliado}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-black font-black text-base py-3.5 px-6 rounded-xl shadow-lg hover:shadow-amber-500/20 transition-all flex items-center justify-center gap-2 uppercase tracking-wide"
+              >
+                <span>Ir a la tienda a comprar</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                  <polyline points="15 3 21 3 21 9"></polyline>
+                  <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+              </a>
+              <p class="text-[11px] text-center text-zinc-500 mt-2">
+                Enlace directo y seguro a la publicación oficial en {data.tienda}.
+              </p>
+            </div>
+          </div>
+
+          <!-- Análisis Editorial (Cuerpo del Markdown) -->
+          <div class="pt-2 border-t border-zinc-800">
+            <h3 class="text-xs uppercase tracking-wider font-bold text-zinc-400 mb-3">
+              Análisis y por qué vale la pena:
+            </h3>
+            <div class="text-zinc-300 text-sm leading-relaxed space-y-3 font-normal">
+              <Content />
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,16 +1,293 @@
 ---
+// src/pages/index.astro
+import '../styles/global.css';
+import { getCollection } from 'astro:content';
+
+// Traemos las ofertas activas ordenadas por fecha más reciente
+const todasLasOfertas = await getCollection('ofertas', ({ data }) => data.activa === true);
+const ofertas = todasLasOfertas.sort((a, b) => b.data.fecha.getTime() - a.data.fecha.getTime());
+
+// Formateador de moneda
+const formatearPrecio = (valor: number, moneda: string) => {
+  return new Intl.NumberFormat('es-AR', {
+    style: 'currency',
+    currency: moneda,
+    maximumFractionDigits: 0,
+  }).format(valor);
+};
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>djmarket | Curaduría de Equipos DJ, Hi-Fi y Formatos Físicos</title>
+  </head>
+  <body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans antialiased selection:bg-amber-500 selection:text-black">
+    <!-- Header DJMARKET -->
+    <header class="border-b border-zinc-800 bg-zinc-900/80 backdrop-blur-md sticky top-0 z-50">
+      <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-2 group">
+          <span class="text-2xl group-hover:scale-110 transition-transform">🎛️</span>
+          <span class="font-black tracking-wider text-xl uppercase bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 bg-clip-text text-transparent">
+            djmarket
+          </span>
+        </a>
+        <div class="flex items-center gap-3">
+          <span id="contador-gangas" class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-3 py-1 rounded-full font-medium flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>{ofertas.length} gangas activas</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-10">
+      <!-- Hero Header -->
+      <div class="max-w-2xl mx-auto text-center space-y-3 mb-10">
+        <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">
+          Curaduría de Audio <span class="text-amber-400">&</span> Formatos Físicos
+        </h1>
+        <p class="text-zinc-400 text-sm sm:text-base">
+          Oportunidades reales en bandejas de DJ, sonido Hi-Fi, vinilos y cassettes seleccionados a mano.
+        </p>
+      </div>
+
+      <!-- Barra de Filtros Interactivos -->
+      <div class="max-w-4xl mx-auto mb-10 space-y-4 bg-zinc-900/60 border border-zinc-800/80 p-4 sm:p-6 rounded-2xl backdrop-blur-sm">
+        <!-- Filtro 1: Categorías -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Categoría:</span>
+          <div class="flex flex-wrap gap-2" id="filtros-categoria">
+            <button
+              data-cat="todas"
+              class="filtro-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-amber-500 text-black shadow-md shadow-amber-500/20"
+            >
+              Todas
+            </button>
+            <button
+              data-cat="dj"
+              class="filtro-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-700"
+            >
+              🎛️ Equipamiento DJ
+            </button>
+            <button
+              data-cat="hifi"
+              class="filtro-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-700"
+            >
+              🔊 Audio Hi-Fi
+            </button>
+            <button
+              data-cat="vinilos-cds"
+              class="filtro-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-700"
+            >
+              💿 Vinilos & CDs
+            </button>
+            <button
+              data-cat="accesorios"
+              class="filtro-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-700"
+            >
+              🔌 Accesorios
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtro 2: Perfil de Usuario -->
+        <div class="pt-3 border-t border-zinc-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Perfil:</span>
+          <div class="flex flex-wrap gap-2" id="filtros-perfil">
+            <button
+              data-perfil="todos"
+              class="filtro-perfil-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-zinc-700 text-white"
+            >
+              Todos los niveles
+            </button>
+            <button
+              data-perfil="principiante"
+              class="filtro-perfil-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800"
+            >
+              Principiante
+            </button>
+            <button
+              data-perfil="intermedio"
+              class="filtro-perfil-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800"
+            >
+              Intermedio
+            </button>
+            <button
+              data-perfil="audiogear"
+              class="filtro-perfil-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800"
+            >
+              Audiogear / Pro
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feed Dinámico de Ofertas -->
+      <section id="contenedor-ofertas" class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+        {ofertas.map((item) => {
+          const { titulo, tienda, precioActual, precioAnterior, moneda, cuotas, categoria, perfilUsuario, enlaceAfiliado, imagen, destacado } = item.data;
+          const slug = item.data.slug || item.id;
+
+          return (
+            <article
+              data-categoria={categoria}
+              data-perfil={perfilUsuario}
+              class={`tarjeta-oferta bg-zinc-900 border rounded-2xl overflow-hidden shadow-xl hover:border-amber-500/50 transition-all duration-300 flex flex-col justify-between ${destacado ? 'border-amber-500/40' : 'border-zinc-800'}`}
+            >
+              <div>
+                <div class="h-48 w-full bg-zinc-800 overflow-hidden relative">
+                  <img
+                    src={imagen}
+                    alt={titulo}
+                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                  {destacado && (
+                    <span class="absolute top-3 left-3 bg-amber-500 text-black text-[11px] font-black uppercase px-2.5 py-0.5 rounded-md shadow-md">
+                      Destacado
+                    </span>
+                  )}
+                  <span class="absolute bottom-3 left-3 bg-zinc-950/85 backdrop-blur-sm text-zinc-300 text-[11px] px-2.5 py-1 rounded-md uppercase font-bold tracking-wider">
+                    {categoria}
+                  </span>
+                  <span class="absolute bottom-3 right-3 bg-zinc-950/85 backdrop-blur-sm text-amber-400 text-[11px] px-2.5 py-1 rounded-md font-medium capitalize">
+                    {perfilUsuario}
+                  </span>
+                </div>
+
+                <div class="p-6">
+                  <span class="text-xs text-zinc-400">{tienda}</span>
+                  <h2 class="text-xl font-bold mt-1 text-white hover:text-amber-400 transition-colors">
+                    <a href={`/ofertas/${slug}`}>{titulo}</a>
+                  </h2>
+
+                  <div class="mt-4 flex items-baseline gap-3">
+                    <span class="text-3xl font-black text-emerald-400">
+                      {formatearPrecio(precioActual, moneda)}
+                    </span>
+                    {precioAnterior && (
+                      <span class="text-sm line-through text-zinc-500">
+                        {formatearPrecio(precioAnterior, moneda)}
+                      </span>
+                    )}
+                  </div>
+                  {cuotas && (
+                    <p class="text-xs text-amber-400/90 mt-1 font-medium">{cuotas}</p>
+                  )}
+                </div>
+              </div>
+
+              <div class="px-6 pb-6 pt-2 border-t border-zinc-800/60 flex items-center justify-between gap-3">
+                <a
+                  href={`/ofertas/${slug}`}
+                  class="text-xs font-semibold text-zinc-400 hover:text-white transition-colors"
+                >
+                  Ver detalles &rarr;
+                </a>
+                <a
+                  href={enlaceAfiliado}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="bg-amber-500 hover:bg-amber-400 text-black text-xs font-bold px-4 py-2 rounded-lg transition-colors inline-flex items-center gap-1.5"
+                >
+                  Ir a la tienda
+                  <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                  </svg>
+                </a>
+              </div>
+            </article>
+          );
+        })}
+      </section>
+
+      <!-- Mensaje cuando ningún filtro coincide -->
+      <div id="sin-resultados" class="hidden text-center py-16 max-w-md mx-auto space-y-3">
+        <span class="text-4xl block">🔍</span>
+        <h3 class="text-lg font-bold text-white">No hay gangas con esos filtros</h3>
+        <p class="text-zinc-400 text-xs">Probá seleccionando otra categoría o restableciendo el perfil de usuario.</p>
+      </div>
+    </main>
+
+    <!-- Script de filtrado interactivo en el cliente -->
+    <script>
+      let categoriaActiva = 'todas';
+      let perfilActivo = 'todos';
+
+      const tarjetas = document.querySelectorAll<HTMLElement>('.tarjeta-oferta');
+      const catBotones = document.querySelectorAll<HTMLButtonElement>('.filtro-cat-btn');
+      const perfilBotones = document.querySelectorAll<HTMLButtonElement>('.filtro-perfil-btn');
+      const sinResultados = document.getElementById('sin-resultados');
+      const contadorBadge = document.getElementById('contador-gangas');
+
+      function aplicarFiltros() {
+        let visibles = 0;
+
+        tarjetas.forEach((tarjeta) => {
+          const itemCat = tarjeta.dataset.categoria || '';
+          const itemPerfil = tarjeta.dataset.perfil || '';
+
+          const cumpleCat = categoriaActiva === 'todas' || itemCat === categoriaActiva;
+          const cumplePerfil = perfilActivo === 'todos' || itemPerfil === perfilActivo || itemPerfil === 'todos';
+
+          if (cumpleCat && cumplePerfil) {
+            tarjeta.classList.remove('hidden');
+            visibles++;
+          } else {
+            tarjeta.classList.add('hidden');
+          }
+        });
+
+        // Manejo del estado vacío
+        if (sinResultados) {
+          if (visibles === 0) {
+            sinResultados.classList.remove('hidden');
+          } else {
+            sinResultados.classList.add('hidden');
+          }
+        }
+
+        // Actualizar el contador del header
+        if (contadorBadge) {
+          const texto = contadorBadge.querySelector('span:last-child');
+          if (texto) {
+            texto.textContent = `${visibles} ${visibles === 1 ? 'ganga activa' : 'gangas activas'}`;
+          }
+        }
+      }
+
+      // Event listeners para botones de Categoría
+      catBotones.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          categoriaActiva = btn.dataset.cat || 'todas';
+
+          catBotones.forEach((b) => {
+            b.className = 'filtro-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-700';
+          });
+          btn.className = 'filtro-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all bg-amber-500 text-black shadow-md shadow-amber-500/20';
+
+          aplicarFiltros();
+        });
+      });
+
+      // Event listeners para botones de Perfil
+      perfilBotones.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          perfilActivo = btn.dataset.perfil || 'todos';
+
+          perfilBotones.forEach((b) => {
+            b.className = 'filtro-perfil-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-zinc-900 text-zinc-400 hover:text-zinc-200 border border-zinc-800';
+          });
+          btn.className = 'filtro-perfil-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-zinc-700 text-white';
+
+          aplicarFiltros();
+        });
+      });
+    </script>
+  </body>
 </html>

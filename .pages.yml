@@ -1,0 +1,147 @@
+# Configuración de Pages CMS para djmarket
+media:
+  input: public/images/ofertas
+  output: /images/ofertas
+
+content:
+  # Colección 1: Ofertas y Gangas de Audio
+  - name: ofertas
+    label: Ofertas de Audio
+    type: collection
+    path: src/content/ofertas
+    format: frontmatter
+    view:
+      fields: [titulo, precioActual, tienda, categoria, activa]
+      primary: titulo
+    fields:
+      - name: titulo
+        label: Título del Producto
+        type: string
+        required: true
+
+      - name: slug
+        label: Slug URL (opcional, ej: audio-technica-lp120)
+        type: string
+
+      - name: fecha
+        label: Fecha de la Oferta
+        type: date
+        required: true
+
+      - name: tienda
+        label: Tienda / Vendedor
+        type: string
+        required: true
+
+      - name: precioActual
+        label: Precio Actual (número entero)
+        type: number
+        required: true
+
+      - name: precioAnterior
+        label: Precio Anterior / Tachado (opcional)
+        type: number
+
+      - name: moneda
+        label: Moneda
+        type: select
+        options:
+          - ARS
+          - USD
+        default: ARS
+
+      - name: cuotas
+        label: Información de Cuotas (ej: 6 cuotas sin interés)
+        type: string
+
+      - name: categoria
+        label: Categoría
+        type: select
+        options:
+          - label: Equipamiento DJ
+            value: dj
+          - label: Audio Hi-Fi
+            value: hifi
+          - label: Vinilos & CDs
+            value: vinilos-cds
+          - label: Accesorios
+            value: accesorios
+        required: true
+
+      - name: perfilUsuario
+        label: Perfil de Usuario
+        type: select
+        options:
+          - label: Todos los niveles
+            value: todos
+          - label: Principiante
+            value: principiante
+          - label: Intermedio
+            value: intermedio
+          - label: Audiogear / Pro
+            value: audiogear
+        default: todos
+
+      - name: enlaceAfiliado
+        label: Enlace a la tienda (link de afiliado)
+        type: string
+        required: true
+
+      - name: imagen
+        label: Imagen del producto
+        type: string
+        required: true
+
+      - name: destacado
+        label: Marcar como Ganga Destacada
+        type: boolean
+        default: false
+
+      - name: activa
+        label: Oferta activa (visible en el sitio)
+        type: boolean
+        default: true
+
+      - name: body
+        label: Reseña editorial y detalles técnicos
+        type: rich-text
+
+  # Colección 2: Guías Editoriales para SEO
+  - name: guias
+    label: Guías y Artículos SEO
+    type: collection
+    path: src/content/guias
+    format: frontmatter
+    fields:
+      - name: titulo
+        label: Título de la Guía
+        type: string
+        required: true
+
+      - name: descripcion
+        label: Descripción corta (para Google)
+        type: string
+        required: true
+
+      - name: fecha
+        label: Fecha
+        type: date
+        required: true
+
+      - name: categoria
+        label: Categoría
+        type: string
+        required: true
+
+      - name: imagen
+        label: Imagen destacada
+        type: string
+
+      - name: autor
+        label: Autor
+        type: string
+        default: djmarket
+
+      - name: body
+        label: Contenido completo de la guía
+        type: rich-text
