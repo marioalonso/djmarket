@@ -1,4 +1,4 @@
-# Configuración de Pages CMS para djmarket
+# Configuración oficial de Pages CMS para djmarket
 media:
   input: public/images/ofertas
   output: /images/ofertas
@@ -9,10 +9,6 @@ content:
     label: Ofertas de Audio
     type: collection
     path: src/content/ofertas
-    format: frontmatter
-    view:
-      fields: [titulo, precioActual, tienda, categoria, activa]
-      primary: titulo
     fields:
       - name: titulo
         label: Título del Producto
@@ -20,7 +16,7 @@ content:
         required: true
 
       - name: slug
-        label: Slug URL (opcional, ej: audio-technica-lp120)
+        label: Slug URL
         type: string
 
       - name: fecha
@@ -34,61 +30,56 @@ content:
         required: true
 
       - name: precioActual
-        label: Precio Actual (número entero)
+        label: Precio Actual
         type: number
         required: true
 
       - name: precioAnterior
-        label: Precio Anterior / Tachado (opcional)
+        label: Precio Anterior (Tachado)
         type: number
 
       - name: moneda
         label: Moneda
         type: select
-        options:
-          - ARS
-          - USD
         default: ARS
+        options:
+          values:
+            - ARS
+            - USD
 
       - name: cuotas
-        label: Información de Cuotas (ej: 6 cuotas sin interés)
+        label: Financiación / Cuotas
         type: string
 
       - name: categoria
         label: Categoría
         type: select
-        options:
-          - label: Equipamiento DJ
-            value: dj
-          - label: Audio Hi-Fi
-            value: hifi
-          - label: Vinilos & CDs
-            value: vinilos-cds
-          - label: Accesorios
-            value: accesorios
         required: true
+        options:
+          values:
+            - { value: dj, label: "Equipamiento DJ" }
+            - { value: hifi, label: "Audio Hi-Fi" }
+            - { value: vinilos-cds, label: "Vinilos & CDs" }
+            - { value: accesorios, label: "Accesorios" }
 
       - name: perfilUsuario
         label: Perfil de Usuario
         type: select
-        options:
-          - label: Todos los niveles
-            value: todos
-          - label: Principiante
-            value: principiante
-          - label: Intermedio
-            value: intermedio
-          - label: Audiogear / Pro
-            value: audiogear
         default: todos
+        options:
+          values:
+            - { value: todos, label: "Todos los niveles" }
+            - { value: principiante, label: "Principiante" }
+            - { value: intermedio, label: "Intermedio" }
+            - { value: audiogear, label: "Audiogear / Pro" }
 
       - name: enlaceAfiliado
-        label: Enlace a la tienda (link de afiliado)
+        label: Enlace a la tienda (Afiliado)
         type: string
         required: true
 
       - name: imagen
-        label: Imagen del producto
+        label: Imagen del producto (URL o archivo)
         type: string
         required: true
 
@@ -111,7 +102,6 @@ content:
     label: Guías y Artículos SEO
     type: collection
     path: src/content/guias
-    format: frontmatter
     fields:
       - name: titulo
         label: Título de la Guía
